@@ -1,0 +1,7 @@
+client
+server
+calcw
+*.o
+*.out
+*.a
+*.so
