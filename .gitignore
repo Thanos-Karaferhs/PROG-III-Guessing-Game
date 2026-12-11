@@ -1,4 +1,5 @@
 client
 server
+logs.csv
 *.o
 *.out

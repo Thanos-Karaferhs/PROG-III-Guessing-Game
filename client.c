@@ -3,7 +3,9 @@
 #include <arpa/inet.h>
 #include <unistd.h>
 #include <string.h>
-#include <poll.h>
+#include <stdlib.h>
+#include <signal.h>
+#include <sys/wait.h>
 
 #define PORT 8080
 
@@ -44,45 +46,44 @@ int main(int argc, char const *argv[])
 
     printf("connected to %s:%d, type messages (Ctrl+D to quit)\n", argv[1], PORT);
 
-    // watch both the server socket and the keyboard so we notice when the server closes the connection (read returns 0)
-    struct pollfd fds[2];
-    fds[0].fd = socket_fd; // server socket
-    fds[0].events = POLLIN;
-    fds[1].fd = STDIN_FILENO; // keyboard socket
-    fds[1].events = POLLIN;
-
-    while (1)
+    // child: keyboard -> server, parent: server -> screen
+    fflush(stdout); // so the child does not print buffered text a second time
+    pid_t pid = fork();
+    if (pid < 0)
     {
-        if (poll(fds, 2, -1) < 0) // sleeps until the socket or the keyboard has something. -1 means no timeout. It returns -1 on error
-        {
-            perror("poll failed");
-            break;
-        }
+        perror("fork failed");
+        close(socket_fd);
+        return -1;
+    }
 
-        if (fds[0].revents & (POLLIN | POLLHUP))
+    if (pid == 0)
+    {
+        while (fgets(buffer, sizeof(buffer), stdin) != NULL)
         {
-            read_bytes = read(socket_fd, read_buffer, sizeof(read_buffer) - 1);
-            if (read_bytes <= 0)
-            {
-                printf("\nserver closed the connection\n");
-                break;
-            }
-            read_buffer[read_bytes] = '\0';
-            printf("%s\n> ", read_buffer);
-            fflush(stdout);
-        }
-
-        if (fds[1].revents & POLLIN)
-        {
-            if (fgets(buffer, sizeof(buffer), stdin) == NULL)
-                break;
             if (write(socket_fd, buffer, strlen(buffer)) < 0)
             {
                 perror("write failed");
                 break;
             }
         }
+        // Ctrl+D tell the server we are done sending, it then closes and the parent exits
+        shutdown(socket_fd, SHUT_WR);
+        close(socket_fd);
+        exit(0);
     }
+
+    // read() returns 0 when the server closes the connection
+    while ((read_bytes = read(socket_fd, read_buffer, sizeof(read_buffer) - 1)) > 0)
+    {
+        read_buffer[read_bytes] = '\0';
+        printf("%s\n> ", read_buffer);
+        fflush(stdout);
+    }
+    printf("\nserver closed the connection\n");
+
+    // the child may still be waiting for the keyboard, stop it and wait for it
+    kill(pid, SIGTERM);
+    waitpid(pid, NULL, 0);
 
     close(socket_fd);
     return 0;
