@@ -1,5 +1,7 @@
 client
 server
 logs.csv
+games.csv
+model.txt
 *.o
 *.out
