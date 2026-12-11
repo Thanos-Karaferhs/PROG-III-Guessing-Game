@@ -18,7 +18,7 @@ The server records the IP address of every player in `games.csv` and `logs.csv` 
   - **Double or nothing**: a win doubles the score, a loss sets it to 0.
   - **x1.5**: a win multiplies the score by 1.5, a loss keeps it.
 
-  The dealer offers the bet that is *worse* for the player: double or nothing when it thinks they are likely to lose, x1.5 when it thinks they are likely to win.
+  The dealer offers the bet that is *worse* for the player: double or nothing, or x1.5, when it thinks they are likely to lose, so that it keeps the player stuck on the game.
 
 ## Build
 
@@ -40,7 +40,7 @@ Start the server in one terminal:
 Then start one or more clients, each in its own terminal, passing the server's IP:
 
 ```bash
-./client 127.0.0.1
+./client <ip>
 ```
 
 Type a number and press Enter to guess. Press `Ctrl+D` to quit. The server listens on port `8080` (change `PORT` in both `server.c` and `client.c` to use another one).
@@ -48,8 +48,8 @@ Type a number and press Enter to guess. Press `Ctrl+D` to quit. The server liste
 ## How it works
 
 ```
-client (parent)  <---- hints / results ----  server (one child per player)
-client (child)   ----- your guesses ------>
+client (parent)  <----  results ----  server (one child per player)
+client (child)   ----- your guesses ------> server
 ```
 
 - **`server.c`**: accepts connections, forks a child per client, validates input, scores each guess and runs the game.
