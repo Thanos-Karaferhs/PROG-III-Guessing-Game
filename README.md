@@ -6,7 +6,7 @@ Built for the **PROG III** class. The starting assignment was: *make a server th
 
 ## IMPORTANT
 
-The server records the IP address of every player in `games.csv` and `logs.csv` (see [Files created while running](#files-created-while-running)). **I am not in charge of any logs of IP addresses.** This is a class project: it does not collect, send or publish those logs anywhere, and whoever runs the server is the one who holds and is responsible for that data.
+The server records the IP address of every player in `games.csv` (see [Files created while running](#files-created-while-running)). **I am not in charge of any logs of IP addresses.** This is a class project: it does not collect, send or publish those logs anywhere, and whoever runs the server is the one who holds and is responsible for that data.
 
 ## Features
 
