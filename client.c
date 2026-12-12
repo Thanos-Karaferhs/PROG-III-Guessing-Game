@@ -66,13 +66,12 @@ int main(int argc, char const *argv[])
                 break;
             }
         }
-        // Ctrl+D tell the server we are done sending, it then closes and the parent exits
+        // Ctrl+D tell the server we are done sending it then closes and the parent exits
         shutdown(socket_fd, SHUT_WR);
         close(socket_fd);
         exit(0);
     }
 
-    // read() returns 0 when the server closes the connection
     while ((read_bytes = read(socket_fd, read_buffer, sizeof(read_buffer) - 1)) > 0)
     {
         read_buffer[read_bytes] = '\0';
@@ -81,7 +80,7 @@ int main(int argc, char const *argv[])
     }
     printf("\nserver closed the connection\n");
 
-    // the child may still be waiting for the keyboard, stop it and wait for it
+    // the child may still be waiting for the keyboard
     kill(pid, SIGTERM);
     waitpid(pid, NULL, 0);
 

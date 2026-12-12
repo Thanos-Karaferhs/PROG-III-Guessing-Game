@@ -77,7 +77,6 @@ The prediction is `sigmoid(w0*x0 + w1*x1 + w2*x2)`. After every finished game th
 |------|----------|
 | `games.csv` | one line per finished game: `ip,guesses,won` |
 | `model.txt` | the neuron's three learned weights |
-| `logs.csv` | `ip,weight` for every guess |
 
 ## Status and known limitations
 

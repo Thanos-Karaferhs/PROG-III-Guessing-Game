@@ -2,26 +2,10 @@
 #include <string.h>
 #include <math.h>
 #include "ml.h"
-
 #define offer_half 1
 #define offerdouble 2
-#define game "games.csv"
-#define MODEL_FILE "model.txt"
 #define learn 0.1
-
-int log_weight(int weight, char *client_ip)
-{
-    FILE *logs = fopen("logs.csv", "a"); // "a" appends, "w+" would erase the old lines
-    if (logs == NULL)
-    {
-        perror("cannot open logs.csv");
-        return -1;
-    }
-    fprintf(logs, "%s,%d\n", client_ip, weight);
-    fclose(logs);
-    return 0;
-}
-
+// FOMAT: games.cs -> ip,guesses,won(1=won,0=lose). model.txt =weight
 // inputs x[0] bias, x[1] win rate, x[2] average guesses
 void player_inputs(const char *client_ip, double x[3])
 {
@@ -29,12 +13,12 @@ void player_inputs(const char *client_ip, double x[3])
     int guesses, won;
     int games = 0, wins = 0, total_guesses = 0;
 
-    FILE *f = fopen(game, "r");
+    FILE *f = fopen("games.csv", "r"); // ip,guess,won
     if (f != NULL)
     {
-        while (fgets(line, sizeof(line), f) != NULL)
+        while (fgets(line, sizeof(line), f) != NULL) // one file at a time
         {
-            if (sscanf(line, "%63[^,],%d,%d", ip, &guesses, &won) == 3 && strcmp(ip, client_ip) == 0)
+            if (sscanf(line, "%63[^,],%d,%d", ip, &guesses, &won) == 3 && strcmp(ip, client_ip) == 0) //%63[^,] skips the commas
             {
                 games++;
                 wins += won;
@@ -52,7 +36,7 @@ void player_inputs(const char *client_ip, double x[3])
 void load_weights(double w[3])
 {
     w[0] = w[1] = w[2] = 0.0;
-    FILE *f = fopen(MODEL_FILE, "r");
+    FILE *f = fopen("model.txt", "r"); // loads wieghts
     if (f == NULL)
         return;
     if (fscanf(f, "%lf %lf %lf", &w[0], &w[1], &w[2]) != 3)
@@ -68,7 +52,7 @@ double predict(const double w[3], const double x[3])
 
 int log_game(const char *client_ip, int guesses, int won)
 {
-    double x[3], w[3]; // w[1] how much to trust their win history w[2] how much to trust their guess speed(ex 3 guesses avrg)
+    double x[3], w[3]; // w[1] how much to trust their win history w[2] how much to trust their guess avrg
     player_inputs(client_ip, x);
     load_weights(w);
 
@@ -76,19 +60,21 @@ int log_game(const char *client_ip, int guesses, int won)
     for (int i = 0; i < 3; i++)
         w[i] += learn * error * x[i];
 
-    FILE *model = fopen(MODEL_FILE, "w");
+    FILE *model = fopen("model.txt", "w");
     if (model == NULL)
     {
-        perror("cannot save " MODEL_FILE);
+        perror("cannot save "
+               "model.txt");
         return -1;
     }
     fprintf(model, "%f %f %f\n", w[0], w[1], w[2]);
     fclose(model);
 
-    FILE *games = fopen(game, "a");
+    FILE *games = fopen("games.csv", "a");
     if (games == NULL)
     {
-        perror("cannot open " game);
+        perror("cannot open "
+               "games.csv");
         return -1;
     }
     fprintf(games, "%s,%d,%d\n", client_ip, guesses, won);
@@ -104,7 +90,7 @@ int recommend_offer(const char *client_ip)
     return predict(w, x) < 2.0 / 3.0 ? offerdouble : offer_half;
 }
 
-// new score after the bonus game, choice is what the player picked
+// new score after the bonus games.csv, choice is what the player picked
 int apply_offer(int score, int choice, int won)
 {
     if (choice == offerdouble)
