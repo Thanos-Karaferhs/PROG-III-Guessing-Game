@@ -1,4 +1,7 @@
 client
 server
+games.csv
+model.txt
+testing_models.txt
 *.o
 *.out
