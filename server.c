@@ -106,6 +106,7 @@ int main(int argc, char *argv[])
                     char *win = "Congratulations you won!";
                     write(client_socket, win, strlen(win));
                     log_game(client_ip, trys, 1); // learn from this win
+                    printf("client %s won on the %d try", client_ip, trys);
                     break;
                 }
                 // dealer: once, halfway through the game, offer the bet the neuron thinks is worse for this player
@@ -182,6 +183,7 @@ int main(int argc, char *argv[])
                     {
                         score = apply_offer(score, bet, 1);
                         snprintf(msg, sizeof(msg), "You won the bet! Score: %d", score);
+                        printf("clien %s won on the 5th try with the bet %d", client_ip, bet); // 1 halph 2 double
                         write(client_socket, msg, strlen(msg));
                         log_game(client_ip, trys, 1);
                         break;
@@ -197,8 +199,11 @@ int main(int argc, char *argv[])
                 }
                 new_w = calc(target, guess);
                 score -= 10;
-                snprintf(msg, sizeof(msg), "%s, Current Score: %d", higher_lower(target, guess) ? "Guess Higher" : "Guess Lower", score);
-                write(client_socket, msg, strlen(msg));
+                if (new_w != 0)
+                {
+                    snprintf(msg, sizeof(msg), "%s, Current Score: %d", higher_lower(target, guess) ? "Guess Higher" : "Guess Lower", score);
+                    write(client_socket, msg, strlen(msg));
+                }
             }
             close(client_socket);
             exit(EXIT_SUCCESS);
